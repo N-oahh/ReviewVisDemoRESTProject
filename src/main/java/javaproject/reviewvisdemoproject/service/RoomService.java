@@ -3,6 +3,7 @@ package javaproject.reviewvisdemoproject.service;
 import javaproject.reviewvisdemoproject.entity.Room;
 import javaproject.reviewvisdemoproject.entity.RoomType;
 import javaproject.reviewvisdemoproject.repository.RoomRepository;
+import javaproject.reviewvisdemoproject.repository.ReservationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -17,10 +18,12 @@ import java.util.Optional;
 public class RoomService {
 
     private final RoomRepository roomRepository;
+    private final ReservationRepository reservationRepository;
 
     @Autowired
-    public RoomService(RoomRepository roomRepository) {
+    public RoomService(RoomRepository roomRepository, ReservationRepository reservationRepository) {
         this.roomRepository = roomRepository;
+        this.reservationRepository = reservationRepository;
     }
 
     public Room createRoom(Room room) {
@@ -90,6 +93,13 @@ public class RoomService {
         if (room == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Room not found!");
         }
+
+        // Check if room has active reservations before deletion
+        if (hasActiveReservations(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Cannot delete room with active reservations!");
+        }
+
         roomRepository.deleteById(id);
     }
 
@@ -116,5 +126,18 @@ public class RoomService {
         }
         room.setIsAvailable(isAvailable);
         roomRepository.save(room);
+    }
+
+    /**
+     * Check if a room has active reservations (not cancelled or checked out)
+     * Added for reservation system integration
+     */
+    public boolean hasActiveReservations(Long roomId) {
+        return !reservationRepository.findByRoomId(roomId).stream()
+                .filter(r -> r.getStatus().name().equals("PENDING")
+                        || r.getStatus().name().equals("CONFIRMED")
+                        || r.getStatus().name().equals("CHECKED_IN"))
+                .toList()
+                .isEmpty();
     }
 }
