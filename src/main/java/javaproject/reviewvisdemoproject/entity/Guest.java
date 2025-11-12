@@ -22,6 +22,9 @@ public class Guest {
     @Column(nullable = false)
     private String phoneNumber;
 
+    @Column(nullable = false)
+    private Integer loyaltyPoints = 0;
+
     public Guest() {
     }
 
@@ -70,5 +73,12 @@ public class Guest {
 
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
+    }
+    public Integer getLoyaltyPoints() {
+        return loyaltyPoints;
+    }
+
+    public void setLoyaltyPoints(Integer loyaltyPoints) {
+        this.loyaltyPoints = loyaltyPoints;
     }
 }
