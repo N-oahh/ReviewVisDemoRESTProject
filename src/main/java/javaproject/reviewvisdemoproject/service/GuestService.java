@@ -96,4 +96,26 @@ public class GuestService {
         }
         return guest.get();
     }
+    public Guest addLoyaltyPoints(Long id, Integer points) {
+        Guest guest = guestRepository.findById(id).orElse(null);
+        if (guest == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Guest not found!");
+        }
+        if (points == null || points < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Points must be a positive number!");
+        }
+
+        guest.setLoyaltyPoints(guest.getLoyaltyPoints() + points);
+        return guestRepository.save(guest);
+    }
+
+    public Guest resetLoyaltyPoints(Long id) {
+        Guest guest = guestRepository.findById(id).orElse(null);
+        if (guest == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Guest not found!");
+        }
+
+        guest.setLoyaltyPoints(0);
+        return guestRepository.save(guest);
+    }
 }

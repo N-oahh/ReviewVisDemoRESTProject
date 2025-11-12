@@ -58,4 +58,18 @@ public class GuestController {
     public Guest getGuestByEmail(@PathVariable String email) {
         return guestService.findByEmail(email);
     }
+
+    @PutMapping("/guests/{id}/loyalty-points")
+    @ResponseStatus(HttpStatus.OK)
+    @ResponseBody
+    public Guest addLoyaltyPoints(@PathVariable Long id, @RequestParam Integer points) {
+        return guestService.addLoyaltyPoints(id, points);
+    }
+
+    @DeleteMapping("/guests/{id}/loyalty-points")
+    @ResponseStatus(HttpStatus.OK)
+    @ResponseBody
+    public Guest resetLoyaltyPoints(@PathVariable Long id) {
+        return guestService.resetLoyaltyPoints(id);
+    }
 }
